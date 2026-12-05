@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>Abdullah Authenticator</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#f8f9fa;
+ color:#202124;
+ font-family:Arial,sans-serif;
+}
+header{
+ height:75px;
+ background:white;
+ display:flex;
+ align-items:center;
+ padding:0 20px;
+ gap:13px;
+ border-bottom:1px solid #eee;
+}
+.logo{
+ width:42px;height:42px;
+ border-radius:50%;
+ background:#4285f4;
+ color:white;
+ display:grid;
+ place-items:center;
+ font-size:24px;
+ font-weight:bold;
+}
+header h2{font-size:19px;font-weight:500}
+main{
+ max-width:650px;
+ margin:25px auto;
+ padding:16px;
+}
+.heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:22px;
+}
+.heading h3{font-size:21px;font-weight:500}
+button{cursor:pointer;border:0;font-size:14px}
+.add{
+ background:#4285f4;
+ color:white;
+ padding:13px 20px;
+ border-radius:30px;
+}
+.card{
+ background:white;
+ padding:20px;
+ border-radius:15px;
+ margin-bottom:14px;
+ box-shadow:0 2px 7px #00000012;
+}
+.row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.name{font-size:16px;font-weight:600}
+.issuer{font-size:13px;color:#777;margin-top:5px}
+.code{
+ font-size:36px;
+ letter-spacing:5px;
+ color:#4285f4;
+ font-weight:600;
+ margin:23px 0;
+ font-variant-numeric:tabular-nums;
+}
+.timer{font-size:13px;color:#666}
+.copy{
+ background:#e8f0fe;
+ color:#1967d2;
+ padding:11px 19px;
+ border-radius:25px;
+}
+.delete{
+ background:none;
+ color:#777;
+ font-size:23px;
+}
+.progress{
+ height:4px;
+ background:#eee;
+ border-radius:10px;
+ margin-top:17px;
+ overflow:hidden;
+}
+.bar{
+ height:100%;
+ background:#4285f4;
+ width:100%;
+ transition:width .5s;
+}
+.form{
+ display:none;
+ background:white;
+ padding:22px;
+ border-radius:15px;
+ margin-bottom:20px;
+ box-shadow:0 2px 8px #ddd;
+}
+.form input{
+ width:100%;
+ padding:14px;
+ border:1px solid #ddd;
+ border-radius:9px;
+ margin:8px 0 15px;
+ font-size:15px;
+}
+.form label{font-size:13px;color:#555}
+.save{
+ background:#4285f4;
+ color:white;
+ padding:12px 20px;
+ border-radius:25px;
+}
+.cancel{
+ padding:12px 20px;
+ border-radius:25px;
+ background:#eee;
+}
+.empty{text-align:center;padding:55px 10px;color:#777}
+footer{text-align:center;color:#888;font-size:12px;padding:25px}
+@media(max-width:400px){
+ .code{font-size:30px;letter-spacing:3px}
+ header h2{font-size:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">A</div>
+ <h2>Abdullah Authenticator</h2>
+</header>
+
+<main>
+
+<div class="heading">
+ <h3>Your codes</h3>
+ <button class="add" onclick="openForm()">+ Add</button>
+</div>
+
+<div class="form" id="form">
+ <h3>Add account</h3>
+
+ <label>Account name</label>
+ <input id="account" placeholder="example@gmail.com">
+
+ <label>Service / Issuer</label>
+ <input id="service" placeholder="Google">
+
+ <label>Secret key (Base32)</label>
+ <input id="secret" placeholder="Enter secret key">
+
+ <p id="error" style="color:red;font-size:13px"></p>
+
+ <button class="save" onclick="addAccount()">Save</button>
+ <button class="cancel" onclick="closeForm()">Cancel</button>
+</div>
+
+<div id="accounts"></div>
+
+</main>
+
+<footer>
+ ABDULLAH AUTHENTICATOR<br>
+ Secure TOTP Verification
+</footer>
+
+<script>
+
+// Base32 decoder
+function decodeBase32(input){
+ const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+ const str=input.toUpperCase().replace(/[\s=-]/g,"");
+ let bits="";
+ for(const c of str){
+  let n=chars.indexOf(c);
+  if(n<0)throw Error("Invalid Base32 key");
+  bits+=n.toString(2).padStart(5,"0");
+ }
+ let result=[];
+ for(let i=0;i+8<=bits.length;i+=8){
+  result.push(parseInt(bits.slice(i,i+8),2));
+ }
+ if(result.length<10)throw Error("Secret key is too short");
+ return new Uint8Array(result);
+}
+
+// TOTP generator
+async function generateTOTP(secret){
+ const bytes=decodeBase32(secret);
+ let counter=BigInt(Math.floor(Date.now()/30000));
+ const message=new Uint8Array(8);
+
+ for(let i=7;i>=0;i--){
+  message[i]=Number(counter&255n);
+  counter>>=8n;
+ }
+
+ const key=await crypto.subtle.importKey(
+  "raw",bytes,
+  {name:"HMAC",hash:"SHA-1"},
+  false,["sign"]
+ );
+
+ const signature=new Uint8Array(
+  await crypto.subtle.sign("HMAC",key,message)
+ );
+
+ const offset=signature[signature.length-1]&15;
+
+ const value=(
+  ((signature[offset]&127)<<24)|
+  ((signature[offset+1]&255)<<16)|
+  ((signature[offset+2]&255)<<8)|
+  (signature[offset+3]&255)
+ );
+
+ return String(value%1000000).padStart(6,"0");
+}
+
+// Storage
+function getAccounts(){
+ try{
+  return JSON.parse(localStorage.getItem("abd_accounts"))||[];
+ }catch{
+  return [];
+ }
+}
+
+function saveAccounts(data){
+ localStorage.setItem("abd_accounts",JSON.stringify(data));
+}
+
+// Form
+function openForm(){
+ document.getElementById("form").style.display="block";
+}
+function closeForm(){
+ document.getElementById("form").style.display="none";
+ document.getElementById("error").textContent="";
+}
+
+// Add account
+function addAccount(){
+ try{
+  const name=document.getElementById("account").value.trim();
+  const service=document.getElementById("service").value.trim();
+  const secret=document.getElementById("secret").value
+   .toUpperCase().replace(/\s/g,"");
+
+  if(!name||!secret)throw Error("Name aur secret key required!");
+
+  decodeBase32(secret);
+
+  const accounts=getAccounts();
+  accounts.push({
+   id:Date.now().toString()+Math.random().toString(36).slice(2),
+   name,service:service||"Other",secret
+  });
+
+  saveAccounts(accounts);
+  document.getElementById("account").value="";
+  document.getElementById("service").value="";
+  document.getElementById("secret").value="";
+
+  closeForm();
+  render();
+
+ }catch(e){
+  document.getElementById("error").textContent=e.message;
+ }
+}
+
+// Delete
+function removeAccount(id){
+ if(!confirm("Delete this account?"))return;
+ saveAccounts(getAccounts().filter(a=>a.id!==id));
+ render();
+}
+
+// Copy
+async function copyCode(code,button){
+ try{
+  await navigator.clipboard.writeText(code);
+  button.textContent="Copied!";
+  setTimeout(()=>button.textContent="Copy",1200);
+ }catch{
+  button.textContent="Copy failed";
+ }
+}
+
+// Render accounts
+function render(){
+ const root=document.getElementById("accounts");
+ root.replaceChildren();
+
+ const accounts=getAccounts();
+
+ if(!accounts.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.innerHTML="<h2>No accounts yet</h2><p>Tap + Add to get started.</p>";
+  root.append(empty);
+  return;
+ }
+
+ accounts.forEach(a=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  const row=document.createElement("div");
+  row.className="row";
+
+  const info=document.createElement("div");
+  const name=document.createElement("div");
+  name.className="name";
+  name.textContent=a.name;
+
+  const issuer=document.createElement("div");
+  issuer.className="issuer";
+  issuer.textContent=a.service;
+
+  info.append(name,issuer);
+
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent="⋮";
+  del.onclick=()=>removeAccount(a.id);
+
+  row.append(info,del);
+
+  const code=document.createElement("div");
+  code.className="code";
+  code.textContent="------";
+
+  const bottom=document.createElement("div");
+  bottom.className="row";
+
+  const timer=document.createElement("div");
+  timer.className="timer";
+
+  const copy=document.createElement("button");
+  copy.className="copy";
+  copy.textContent="Copy";
+
+  bottom.append(timer,copy);
+
+  const progress=document.createElement("div");
+  progress.className="progress";
+
+  const bar=document.createElement("div");
+  bar.className="bar";
+  progress.append(bar);
+
+  card.append(row,code,bottom,progress);
+  root.append(card);
+
+  card._elements={code,timer,bar,copy};
+ });
+
+ refresh();
+}
+
+// Refresh OTPs
+let refreshing=false;
+
+async function refresh(){
+ if(refreshing)return;
+ refreshing=true;
+
+ try{
+  const accounts=getAccounts();
+  const cards=document.querySelectorAll(".card");
+
+  const remaining=30-(Math.floor(Date.now()/1000)%30);
+
+  await Promise.all([...cards].map(async(card,index)=>{
+   const a=accounts[index];
+   const el=card._elements;
+   if(!a||!el)return;
+
+   try{
+    const otp=await generateTOTP(a.secret);
+    el.code.textContent=otp;
+    el.copy.onclick=()=>copyCode(otp,el.copy);
+    el.timer.textContent="Refreshes in "+remaining+"s";
+    el.bar.style.width=(remaining/30*100)+"%";
+   }catch{
+    el.code.textContent="ERROR";
+    el.timer.textContent="Invalid key";
+   }
+  }));
+ }finally{
+  refreshing=false;
+ }
+}
+
+render();
+setInterval(refresh,1000);
+
+</script>
+</body>
+</html>
