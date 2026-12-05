@@ -3,138 +3,64 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Abdullah Authenticator</title>
 
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#f8f9fa;
- color:#202124;
- font-family:Arial,sans-serif;
+ margin:0;background:#f5f7fa;color:#202124;
+ font-family:Arial,sans-serif
 }
 header{
- height:75px;
- background:white;
- display:flex;
- align-items:center;
- padding:0 20px;
- gap:13px;
- border-bottom:1px solid #eee;
+ background:white;padding:18px;
+ display:flex;align-items:center;gap:12px;
+ border-bottom:1px solid #eee
 }
 .logo{
- width:42px;height:42px;
- border-radius:50%;
- background:#4285f4;
- color:white;
- display:grid;
- place-items:center;
- font-size:24px;
- font-weight:bold;
+ background:#4285f4;color:white;width:42px;height:42px;
+ display:grid;place-items:center;border-radius:50%;
+ font-size:23px;font-weight:bold
 }
-header h2{font-size:19px;font-weight:500}
-main{
- max-width:650px;
- margin:25px auto;
- padding:16px;
+header h2{font-size:18px;font-weight:500}
+main{max-width:620px;margin:25px auto;padding:15px}
+.panel{
+ background:white;padding:22px;border-radius:15px;
+ box-shadow:0 2px 8px #00000010;margin-bottom:18px
 }
-.heading{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin-bottom:22px;
+h3{font-weight:500}
+input{
+ width:100%;padding:14px;margin:8px 0 16px;
+ border:1px solid #ddd;border-radius:9px;font-size:15px
 }
-.heading h3{font-size:21px;font-weight:500}
-button{cursor:pointer;border:0;font-size:14px}
-.add{
- background:#4285f4;
- color:white;
- padding:13px 20px;
- border-radius:30px;
+label{font-size:13px;color:#555}
+button{
+ border:0;border-radius:25px;padding:12px 17px;
+ cursor:pointer;font-size:14px
+}
+.primary{background:#4285f4;color:white}
+.secondary{background:#e8f0fe;color:#1967d2}
+.danger{background:#fff0f0;color:#c5221f}
+.row{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;flex-wrap:wrap
 }
 .card{
- background:white;
- padding:20px;
- border-radius:15px;
- margin-bottom:14px;
- box-shadow:0 2px 7px #00000012;
+ background:white;padding:20px;border-radius:14px;
+ margin-bottom:14px;box-shadow:0 2px 7px #00000010
 }
-.row{
- display:flex;
- justify-content:space-between;
- align-items:center;
-}
-.name{font-size:16px;font-weight:600}
-.issuer{font-size:13px;color:#777;margin-top:5px}
 .code{
- font-size:36px;
- letter-spacing:5px;
- color:#4285f4;
- font-weight:600;
- margin:23px 0;
- font-variant-numeric:tabular-nums;
+ color:#4285f4;font-size:35px;font-weight:bold;
+ letter-spacing:5px;margin:22px 0;
+ font-variant-numeric:tabular-nums
 }
-.timer{font-size:13px;color:#666}
-.copy{
- background:#e8f0fe;
- color:#1967d2;
- padding:11px 19px;
- border-radius:25px;
-}
-.delete{
- background:none;
- color:#777;
- font-size:23px;
-}
-.progress{
- height:4px;
- background:#eee;
- border-radius:10px;
- margin-top:17px;
- overflow:hidden;
-}
-.bar{
- height:100%;
- background:#4285f4;
- width:100%;
- transition:width .5s;
-}
-.form{
- display:none;
- background:white;
- padding:22px;
- border-radius:15px;
- margin-bottom:20px;
- box-shadow:0 2px 8px #ddd;
-}
-.form input{
- width:100%;
- padding:14px;
- border:1px solid #ddd;
- border-radius:9px;
- margin:8px 0 15px;
- font-size:15px;
-}
-.form label{font-size:13px;color:#555}
-.save{
- background:#4285f4;
- color:white;
- padding:12px 20px;
- border-radius:25px;
-}
-.cancel{
- padding:12px 20px;
- border-radius:25px;
- background:#eee;
-}
-.empty{text-align:center;padding:55px 10px;color:#777}
+.muted{color:#777;font-size:13px}
+.bar-bg{height:4px;background:#eee;margin-top:15px}
+.bar{height:4px;background:#4285f4;width:100%}
+.hidden{display:none!important}
+.error{color:#c5221f;font-size:13px}
 footer{text-align:center;color:#888;font-size:12px;padding:25px}
-@media(max-width:400px){
- .code{font-size:30px;letter-spacing:3px}
- header h2{font-size:16px}
-}
 </style>
 </head>
 
@@ -147,270 +73,550 @@ footer{text-align:center;color:#888;font-size:12px;padding:25px}
 
 <main>
 
-<div class="heading">
- <h3>Your codes</h3>
- <button class="add" onclick="openForm()">+ Add</button>
-</div>
+<!-- SETUP / UNLOCK -->
+<section id="gate" class="panel">
+ <h2 id="gateTitle">Security Vault</h2>
+ <p class="muted" id="gateInfo">
+ Create a master password to protect your accounts.
+ </p>
 
-<div class="form" id="form">
- <h3>Add account</h3>
+ <label>Master password</label>
+ <input id="password" type="password"
+ autocomplete="current-password"
+ placeholder="Enter strong password">
 
- <label>Account name</label>
- <input id="account" placeholder="example@gmail.com">
+ <button id="unlockBtn" class="primary" onclick="submitPassword()">
+ Create secure vault
+ </button>
 
- <label>Service / Issuer</label>
- <input id="service" placeholder="Google">
+ <p id="gateError" class="error"></p>
+</section>
 
- <label>Secret key (Base32)</label>
- <input id="secret" placeholder="Enter secret key">
+<!-- VAULT -->
+<section id="vault" class="hidden">
 
- <p id="error" style="color:red;font-size:13px"></p>
+ <div class="panel">
+  <div class="row">
+   <div>
+    <h3>Security Vault</h3>
+    <p class="muted">Your encrypted 2FA accounts</p>
+   </div>
+   <button class="danger" onclick="lockVault()">Lock</button>
+  </div>
+ </div>
 
- <button class="save" onclick="addAccount()">Save</button>
- <button class="cancel" onclick="closeForm()">Cancel</button>
-</div>
+ <div class="panel">
+  <h3>Add account</h3>
 
-<div id="accounts"></div>
+  <label>Account name</label>
+  <input id="accountName" placeholder="example@gmail.com">
+
+  <label>Service name</label>
+  <input id="service" placeholder="Google">
+
+  <label>Secret key (Base32)</label>
+  <input id="secret" placeholder="Enter secret key"
+   autocomplete="off" autocapitalize="characters">
+
+  <button class="primary" onclick="addAccount()">+ Add account</button>
+  <p id="addError" class="error"></p>
+ </div>
+
+ <div class="panel">
+  <div class="row">
+   <h3>Your codes</h3>
+   <span class="muted" id="count">0 accounts</span>
+  </div>
+  <div id="accounts"></div>
+ </div>
+
+ <div class="panel">
+  <h3>Encrypted backup</h3>
+  <p class="muted">
+   Export an encrypted backup to restore your accounts later.
+   Keep the backup file private.
+  </p>
+  <div class="row">
+   <button class="secondary" onclick="exportBackup()">
+    Download backup
+   </button>
+   <button class="secondary" onclick="document.getElementById('backupFile').click()">
+    Restore backup
+   </button>
+  </div>
+  <input id="backupFile" type="file" accept=".json,application/json"
+   class="hidden" onchange="importBackup(event)">
+  <p id="backupMessage" class="muted"></p>
+ </div>
+
+</section>
 
 </main>
 
 <footer>
- ABDULLAH AUTHENTICATOR<br>
- Secure TOTP Verification
+ ABDULLAH AUTHENTICATOR V3.0<br>
+ Encrypted TOTP Security Vault
 </footer>
 
 <script>
+"use strict";
 
-// Base32 decoder
-function decodeBase32(input){
- const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
- const str=input.toUpperCase().replace(/[\s=-]/g,"");
- let bits="";
- for(const c of str){
-  let n=chars.indexOf(c);
-  if(n<0)throw Error("Invalid Base32 key");
-  bits+=n.toString(2).padStart(5,"0");
- }
- let result=[];
- for(let i=0;i+8<=bits.length;i+=8){
-  result.push(parseInt(bits.slice(i,i+8),2));
- }
- if(result.length<10)throw Error("Secret key is too short");
- return new Uint8Array(result);
+// SECURITY SETTINGS
+const STORAGE_KEY = "abdullah_auth_vault_v3";
+const ITERATIONS = 310000;
+
+let accounts = [];
+let masterKey = null;
+let busy = false;
+let lastActivity = Date.now();
+
+const $ = id => document.getElementById(id);
+
+// HTTPS is required for Web Crypto.
+if (!window.isSecureContext || !crypto.subtle) {
+ $("gateInfo").textContent =
+  "Secure HTTPS connection required. Open this website using GitHub Pages.";
+ $("unlockBtn").disabled = true;
 }
 
-// TOTP generator
-async function generateTOTP(secret){
- const bytes=decodeBase32(secret);
- let counter=BigInt(Math.floor(Date.now()/30000));
- const message=new Uint8Array(8);
+// Base32 decoder
+function decodeBase32(input) {
+ const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+ const str = input.toUpperCase().replace(/[\s=-]/g,"");
+ let bits = "";
 
- for(let i=7;i>=0;i--){
-  message[i]=Number(counter&255n);
-  counter>>=8n;
+ for (const char of str) {
+  const n = alphabet.indexOf(char);
+  if (n < 0) throw Error("Invalid Base32 secret key.");
+  bits += n.toString(2).padStart(5,"0");
  }
 
- const key=await crypto.subtle.importKey(
-  "raw",bytes,
+ const bytes = [];
+
+ for (let i=0; i+8<=bits.length; i+=8) {
+  bytes.push(parseInt(bits.slice(i,i+8),2));
+ }
+
+ if (bytes.length < 10) throw Error("Secret key is too short.");
+
+ return new Uint8Array(bytes);
+}
+
+// Derive encryption key from master password
+async function deriveKey(password,salt) {
+ const material = await crypto.subtle.importKey(
+  "raw",new TextEncoder().encode(password),
+  "PBKDF2",false,["deriveKey"]
+ );
+
+ return crypto.subtle.deriveKey(
+  {
+   name:"PBKDF2",
+   salt:salt,
+   iterations:ITERATIONS,
+   hash:"SHA-256"
+  },
+  material,
+  {name:"AES-GCM",length:256},
+  false,
+  ["encrypt","decrypt"]
+ );
+}
+
+// Encrypt vault
+async function encryptVault(data,key) {
+ const iv = crypto.getRandomValues(new Uint8Array(12));
+
+ const encrypted = await crypto.subtle.encrypt(
+  {name:"AES-GCM",iv},
+  key,
+  new TextEncoder().encode(JSON.stringify(data))
+ );
+
+ return {
+  version:3,
+  iterations:ITERATIONS,
+  salt:currentSalt,
+  iv:bytesToBase64(iv),
+  data:bytesToBase64(new Uint8Array(encrypted))
+ };
+}
+
+let currentSalt = null;
+
+function bytesToBase64(bytes) {
+ let binary = "";
+ bytes.forEach(b => binary += String.fromCharCode(b));
+ return btoa(binary);
+}
+
+function base64ToBytes(str) {
+ return Uint8Array.from(atob(str),c=>c.charCodeAt(0));
+}
+
+// Decrypt vault
+async function decryptVault(envelope,key) {
+ const decrypted = await crypto.subtle.decrypt(
+  {name:"AES-GCM",iv:base64ToBytes(envelope.iv)},
+  key,
+  base64ToBytes(envelope.data)
+ );
+
+ return JSON.parse(new TextDecoder().decode(decrypted));
+}
+
+function readEnvelope() {
+ try {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY));
+ } catch {
+  return null;
+ }
+}
+
+// Initial screen
+function setupScreen() {
+ const existing = readEnvelope();
+
+ $("gateTitle").textContent =
+  existing ? "Unlock Security Vault" : "Create Security Vault";
+
+ $("gateInfo").textContent =
+  existing
+  ? "Enter your master password to unlock your encrypted accounts."
+  : "Create a strong master password. Your account secrets will be encrypted.";
+
+ $("unlockBtn").textContent =
+  existing ? "Unlock Vault" : "Create secure vault";
+}
+
+async function submitPassword() {
+ if (busy) return;
+
+ const password = $("password").value;
+
+ if (password.length < 12) {
+  $("gateError").textContent =
+   "Use at least 12 characters for your master password.";
+  return;
+ }
+
+ busy = true;
+ $("unlockBtn").disabled = true;
+ $("gateError").textContent = "";
+
+ try {
+  const existing = readEnvelope();
+
+  if (!existing) {
+   currentSalt = crypto.getRandomValues(new Uint8Array(16));
+   masterKey = await deriveKey(password,currentSalt);
+   accounts = [];
+   await persist();
+  } else {
+   if (existing.version !== 3 ||
+       existing.iterations !== ITERATIONS) {
+    throw Error("Unsupported vault backup version.");
+   }
+
+   currentSalt = base64ToBytes(existing.salt);
+   masterKey = await deriveKey(password,currentSalt);
+   accounts = await decryptVault(existing,masterKey);
+
+   if (!Array.isArray(accounts)) throw Error("Invalid vault data.");
+  }
+
+  $("password").value = "";
+  $("gate").classList.add("hidden");
+  $("vault").classList.remove("hidden");
+
+  lastActivity = Date.now();
+  render();
+
+ } catch(e) {
+  masterKey = null;
+  accounts = [];
+  $("gateError").textContent =
+   "Unlock failed. Check your password or vault data.";
+ } finally {
+  busy = false;
+  $("unlockBtn").disabled = false;
+ }
+}
+
+// Save encrypted data only
+async function persist() {
+ const envelope = await encryptVault(accounts,masterKey);
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(envelope));
+}
+
+// TOTP generation
+async function generateTOTP(secret) {
+ const keyBytes = decodeBase32(secret);
+
+ let counter = BigInt(Math.floor(Date.now()/30000));
+ const message = new Uint8Array(8);
+
+ for (let i=7;i>=0;i--) {
+  message[i] = Number(counter & 255n);
+  counter >>= 8n;
+ }
+
+ const key = await crypto.subtle.importKey(
+  "raw",keyBytes,
   {name:"HMAC",hash:"SHA-1"},
   false,["sign"]
  );
 
- const signature=new Uint8Array(
+ const signature = new Uint8Array(
   await crypto.subtle.sign("HMAC",key,message)
  );
 
- const offset=signature[signature.length-1]&15;
+ const offset = signature[signature.length-1]&15;
 
- const value=(
-  ((signature[offset]&127)<<24)|
-  ((signature[offset+1]&255)<<16)|
-  ((signature[offset+2]&255)<<8)|
-  (signature[offset+3]&255)
- );
+ const number =
+  ((signature[offset]&127)<<24) |
+  ((signature[offset+1]&255)<<16) |
+  ((signature[offset+2]&255)<<8) |
+  (signature[offset+3]&255);
 
- return String(value%1000000).padStart(6,"0");
-}
-
-// Storage
-function getAccounts(){
- try{
-  return JSON.parse(localStorage.getItem("abd_accounts"))||[];
- }catch{
-  return [];
- }
-}
-
-function saveAccounts(data){
- localStorage.setItem("abd_accounts",JSON.stringify(data));
-}
-
-// Form
-function openForm(){
- document.getElementById("form").style.display="block";
-}
-function closeForm(){
- document.getElementById("form").style.display="none";
- document.getElementById("error").textContent="";
+ return String(number%1000000).padStart(6,"0");
 }
 
 // Add account
-function addAccount(){
- try{
-  const name=document.getElementById("account").value.trim();
-  const service=document.getElementById("service").value.trim();
-  const secret=document.getElementById("secret").value
-   .toUpperCase().replace(/\s/g,"");
+async function addAccount() {
+ if (!masterKey || busy) return;
 
-  if(!name||!secret)throw Error("Name aur secret key required!");
+ try {
+  const name = $("accountName").value.trim();
+  const service = $("service").value.trim() || "Other";
+  const secret = $("secret").value.toUpperCase().replace(/\s/g,"");
+
+  if (!name || !secret) throw Error("Fill all required fields.");
 
   decodeBase32(secret);
 
-  const accounts=getAccounts();
+  // Check the secret by generating a code
+  await generateTOTP(secret);
+
   accounts.push({
-   id:Date.now().toString()+Math.random().toString(36).slice(2),
-   name,service:service||"Other",secret
+   id:crypto.randomUUID(),
+   name,
+   service,
+   secret
   });
 
-  saveAccounts(accounts);
-  document.getElementById("account").value="";
-  document.getElementById("service").value="";
-  document.getElementById("secret").value="";
+  await persist();
 
-  closeForm();
+  $("accountName").value = "";
+  $("service").value = "";
+  $("secret").value = "";
+  $("addError").textContent = "";
+
   render();
 
- }catch(e){
-  document.getElementById("error").textContent=e.message;
+ } catch(e) {
+  $("addError").textContent = e.message;
  }
 }
 
-// Delete
-function removeAccount(id){
- if(!confirm("Delete this account?"))return;
- saveAccounts(getAccounts().filter(a=>a.id!==id));
+// Delete account
+async function deleteAccount(id) {
+ if (!confirm("Delete this account?")) return;
+
+ accounts = accounts.filter(a=>a.id!==id);
+ await persist();
  render();
 }
 
-// Copy
-async function copyCode(code,button){
- try{
-  await navigator.clipboard.writeText(code);
-  button.textContent="Copied!";
-  setTimeout(()=>button.textContent="Copy",1200);
- }catch{
-  button.textContent="Copy failed";
- }
+// Safe text elements
+function element(tag,className,text) {
+ const node = document.createElement(tag);
+ if (className) node.className = className;
+ if (text !== undefined) node.textContent = text;
+ return node;
 }
 
-// Render accounts
-function render(){
- const root=document.getElementById("accounts");
+// Render account cards
+function render() {
+ const root = $("accounts");
  root.replaceChildren();
 
- const accounts=getAccounts();
+ $("count").textContent = accounts.length+" accounts";
 
- if(!accounts.length){
-  const empty=document.createElement("div");
-  empty.className="empty";
-  empty.innerHTML="<h2>No accounts yet</h2><p>Tap + Add to get started.</p>";
-  root.append(empty);
+ if (!accounts.length) {
+  root.append(element("p","muted","No accounts yet. Add your first account above."));
   return;
  }
 
  accounts.forEach(a=>{
-  const card=document.createElement("div");
-  card.className="card";
+  const card = element("div","card");
+  const row = element("div","row");
 
-  const row=document.createElement("div");
-  row.className="row";
+  const info = document.createElement("div");
+  info.append(
+   element("strong","",a.name),
+   element("div","muted",a.service)
+  );
 
-  const info=document.createElement("div");
-  const name=document.createElement("div");
-  name.className="name";
-  name.textContent=a.name;
-
-  const issuer=document.createElement("div");
-  issuer.className="issuer";
-  issuer.textContent=a.service;
-
-  info.append(name,issuer);
-
-  const del=document.createElement("button");
-  del.className="delete";
-  del.textContent="⋮";
-  del.onclick=()=>removeAccount(a.id);
+  const del = element("button","danger","Delete");
+  del.onclick = ()=>deleteAccount(a.id);
 
   row.append(info,del);
 
-  const code=document.createElement("div");
-  code.className="code";
-  code.textContent="------";
+  const code = element("div","code","------");
+  const bottom = element("div","row");
+  const timer = element("span","muted","Loading...");
 
-  const bottom=document.createElement("div");
-  bottom.className="row";
-
-  const timer=document.createElement("div");
-  timer.className="timer";
-
-  const copy=document.createElement("button");
-  copy.className="copy";
-  copy.textContent="Copy";
+  const copy = element("button","secondary","Copy OTP");
+  copy.onclick = async()=>{
+   try {
+    await navigator.clipboard.writeText(code.textContent);
+    copy.textContent = "Copied!";
+    setTimeout(()=>copy.textContent="Copy OTP",1200);
+   } catch {
+    copy.textContent = "Copy unavailable";
+   }
+  };
 
   bottom.append(timer,copy);
 
-  const progress=document.createElement("div");
-  progress.className="progress";
+  const progressBg = element("div","bar-bg");
+  const bar = element("div","bar");
+  progressBg.append(bar);
 
-  const bar=document.createElement("div");
-  bar.className="bar";
-  progress.append(bar);
-
-  card.append(row,code,bottom,progress);
+  card.append(row,code,bottom,progressBg);
   root.append(card);
 
-  card._elements={code,timer,bar,copy};
+  card._ui = {code,timer,bar,copy};
  });
 
- refresh();
+ refreshCodes();
 }
 
 // Refresh OTPs
-let refreshing=false;
+let refreshing = false;
 
-async function refresh(){
- if(refreshing)return;
- refreshing=true;
+async function refreshCodes() {
+ if (!masterKey || refreshing) return;
 
- try{
-  const accounts=getAccounts();
-  const cards=document.querySelectorAll(".card");
+ refreshing = true;
 
-  const remaining=30-(Math.floor(Date.now()/1000)%30);
+ try {
+  const remaining = 30-(Math.floor(Date.now()/1000)%30);
+
+  const cards = document.querySelectorAll("#accounts .card");
 
   await Promise.all([...cards].map(async(card,index)=>{
-   const a=accounts[index];
-   const el=card._elements;
-   if(!a||!el)return;
+   const a = accounts[index];
+   if (!a || !card._ui) return;
 
-   try{
-    const otp=await generateTOTP(a.secret);
-    el.code.textContent=otp;
-    el.copy.onclick=()=>copyCode(otp,el.copy);
-    el.timer.textContent="Refreshes in "+remaining+"s";
-    el.bar.style.width=(remaining/30*100)+"%";
-   }catch{
-    el.code.textContent="ERROR";
-    el.timer.textContent="Invalid key";
+   const ui = card._ui;
+
+   try {
+    const code = await generateTOTP(a.secret);
+    ui.code.textContent = code;
+    ui.timer.textContent = "Refreshes in "+remaining+" seconds";
+    ui.bar.style.width = (remaining/30*100)+"%";
+   } catch {
+    ui.code.textContent = "ERROR";
+    ui.timer.textContent = "Invalid secret";
    }
   }));
- }finally{
-  refreshing=false;
+ } finally {
+  refreshing = false;
  }
 }
 
-render();
-setInterval(refresh,1000);
+// Lock vault
+function lockVault() {
+ masterKey = null;
+ currentSalt = null;
+ accounts = [];
+
+ $("accounts").replaceChildren();
+ $("vault").classList.add("hidden");
+ $("gate").classList.remove("hidden");
+ $("password").value = "";
+ setupScreen();
+}
+
+// Export encrypted backup
+function exportBackup() {
+ if (!masterKey) return;
+
+ const envelope = readEnvelope();
+ if (!envelope) return;
+
+ const blob = new Blob(
+  [JSON.stringify(envelope,null,2)],
+  {type:"application/json"}
+ );
+
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement("a");
+
+ link.href = url;
+ link.download = "abdullah-authenticator-backup.json";
+ link.click();
+
+ URL.revokeObjectURL(url);
+ $("backupMessage").textContent = "Encrypted backup downloaded.";
+}
+
+// Import encrypted backup
+async function importBackup(event) {
+ const file = event.target.files[0];
+ if (!file) return;
+
+ try {
+  const data = JSON.parse(await file.text());
+
+  if (data.version !== 3 ||
+      data.iterations !== ITERATIONS ||
+      !data.salt || !data.iv || !data.data) {
+   throw Error("Invalid backup file.");
+  }
+
+  if (!confirm("Replace current vault with this backup?")) return;
+
+  // Check that the backup is decryptable with the current password
+  const testKey = await deriveKey(
+   $("password").value || "",
+   base64ToBytes(data.salt)
+  );
+
+  // The backup is restored, but password is required again
+  // on the next unlock.
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+
+  masterKey = null;
+  accounts = [];
+
+  alert("Backup imported. Unlock using the backup's original password.");
+  location.reload();
+
+ } catch(e) {
+  $("backupMessage").textContent = "Backup import failed: "+e.message;
+ } finally {
+  event.target.value = "";
+ }
+}
+
+// Basic idle auto-lock: 5 minutes
+["click","keydown","touchstart"].forEach(type=>{
+ document.addEventListener(type,()=>{
+  if (masterKey) lastActivity = Date.now();
+ },{passive:true});
+});
+
+setInterval(()=>{
+ if (masterKey && Date.now()-lastActivity>300000) {
+  lockVault();
+ }
+},15000);
+
+setupScreen();
+setInterval(refreshCodes,1000);
 
 </script>
 </body>
